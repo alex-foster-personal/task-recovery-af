@@ -5,6 +5,8 @@ Started Sun 6 Sep 2026 as a private tool. This public copy was cleaned up and pu
 A small supervisor that restarts a Claude Code session, or another local command, that you have registered by exact ID when its process is gone and its progress file has gone quiet.
 It is for people who run long unattended tasks on their own machine and want them continued after a crash or a finished turn, without ever starting a second copy on purpose.
 
+![A task whose process has gone is started again and makes progress, a task that is still alive is left alone, and a finished task stays finished.](docs/demo.svg)
+
 It does not discover tasks, guess that a task is complete, edit transcripts or kill processes. Registration leaves a task paused; only `resume` arms it.
 
 ## Requirements

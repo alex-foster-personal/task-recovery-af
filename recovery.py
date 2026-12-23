@@ -167,7 +167,8 @@ def _is_own_control_invocation(process: psutil.Process, arguments: list[str]) ->
     if Path(arguments[0]).name == 'uv':
         if arguments[1] != 'run':
             return False
-        script_index = 3 if arguments[2] == '--no-project' else 2
+        # uv takes its own options before the script, such as -q or --no-project.
+        script_index = next((i for i, a in enumerate(arguments[2:], 2) if Path(a).name == Path(__file__).name), len(arguments))
     if script_index >= len(arguments):
         return False
     script = Path(arguments[script_index])

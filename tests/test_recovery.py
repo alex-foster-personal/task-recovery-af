@@ -10,9 +10,10 @@ import uuid
 from dataclasses import asdict
 from pathlib import Path
 
+import psutil
 import pytest
 
-from recovery import Registry, RunConfig, process_identity, service_spec
+from recovery import Registry, RunConfig, _is_own_control_invocation, process_identity, service_spec
 
 
 def register(tmp_path: Path, script: str = "print('fixture completed')") -> tuple[Registry, str]:
@@ -332,6 +333,14 @@ def test_running_control_command_is_not_an_owner(tmp_path: Path, root_form: str)
     finally:
         worker.terminate()
         worker.wait(timeout=5)
+
+
+@pytest.mark.parametrize('options', [[], ['--no-project'], ['-q', '--no-project'], ['--python', '3.12', '-q']])
+def test_own_command_is_recognised_whatever_options_uv_gets(options: list[str]) -> None:
+    script = str(Path('recovery.py').resolve())
+    here = psutil.Process()
+    assert _is_own_control_invocation(here, ['uv', 'run', *options, script, 'check', 'some-id'])
+    assert not _is_own_control_invocation(here, ['uv', 'run', *options, 'other.py', 'check', 'some-id'])
 
 
 @pytest.mark.parametrize('linked', ['state', 'state/tasks'])
